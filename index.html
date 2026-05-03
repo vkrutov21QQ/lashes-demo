@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUMI | Наращивание ресниц</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0d0b0f;
+            --surface: #13101a;
+            --rose: #d4a0b0;
+            --rose-light: #e8c4d0;
+            --rose-dim: rgba(212,160,176,0.15);
+            --text: #f0eaf0;
+            --muted: rgba(240,234,240,0.45);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Jost', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* Grain overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 999;
+            opacity: 0.4;
+        }
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 70px;
+        }
+        .logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 32px;
+            font-style: italic;
+            letter-spacing: 6px;
+            color: var(--rose-light);
+        }
+        .nav-links { display: flex; gap: 45px; align-items: center; }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text);
+            font-size: 12px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 300;
+            opacity: 0.6;
+            transition: opacity 0.3s;
+        }
+        .nav-links a:hover { opacity: 1; }
+        .btn-nav {
+            border: 1px solid rgba(212,160,176,0.4) !important;
+            padding: 10px 28px !important;
+            color: var(--rose) !important;
+            opacity: 1 !important;
+            transition: all 0.3s !important;
+            border-radius: 30px;
+        }
+        .btn-nav:hover { background: var(--rose) !important; color: var(--bg) !important; }
+
+        /* HERO */
+        .hero {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            position: relative;
+        }
+        .hero-left {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 140px 70px 80px;
+            position: relative;
+        }
+        .hero-left::after {
+            content: '';
+            position: absolute;
+            right: 0; top: 20%; bottom: 20%;
+            width: 1px;
+            background: linear-gradient(to bottom, transparent, rgba(212,160,176,0.3), transparent);
+        }
+        .hero-eyebrow {
+            font-size: 11px;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: var(--rose);
+            margin-bottom: 30px;
+            font-weight: 400;
+        }
+        .hero h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 90px;
+            line-height: 1;
+            font-weight: 300;
+            margin-bottom: 35px;
+        }
+        .hero h1 em { font-style: italic; color: var(--rose-light); }
+        .hero-desc {
+            font-size: 15px;
+            line-height: 1.9;
+            color: var(--muted);
+            max-width: 380px;
+            margin-bottom: 50px;
+        }
+        .hero-btns { display: flex; gap: 25px; align-items: center; }
+        .btn-primary {
+            background: var(--rose);
+            color: var(--bg);
+            text-decoration: none;
+            padding: 16px 40px;
+            font-size: 12px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 500;
+            border-radius: 50px;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+        .btn-primary:hover { background: var(--rose-light); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(212,160,176,0.2); }
+        .btn-link {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 13px;
+            letter-spacing: 1px;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-link:hover { color: var(--rose); }
+        .hero-right {
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-img {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #1a1220, #221828);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2a2a2a;
+            font-size: 13px;
+            letter-spacing: 2px;
+        }
+        .hero-img::after {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 200px;
+            background: linear-gradient(to right, var(--bg), transparent);
+        }
+        .floating-badge {
+            position: absolute;
+            bottom: 60px;
+            left: -30px;
+            background: var(--surface);
+            border: 1px solid rgba(212,160,176,0.2);
+            padding: 20px 30px;
+            z-index: 5;
+        }
+        .badge-num {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 48px;
+            color: var(--rose);
+            line-height: 1;
+        }
+        .badge-text { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-top: 5px; }
+
+        /* WORKS */
+        .works { padding: 120px 70px; }
+        .section-label {
+            font-size: 11px;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: var(--rose);
+            margin-bottom: 15px;
+        }
+        .section-heading {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 56px;
+            font-weight: 300;
+            margin-bottom: 60px;
+        }
+        .section-heading em { font-style: italic; color: var(--rose-light); }
+        .works-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 3px;
+        }
+        .work-item {
+            height: 400px;
+            background: linear-gradient(135deg, #1a1220, #221828);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            font-size: 12px;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s;
+        }
+        .work-item:hover { transform: scale(0.98); }
+        .work-item:nth-child(2) { height: 500px; margin-top: -50px; }
+        .work-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(13,11,15,0.8), transparent);
+            opacity: 0;
+            transition: opacity 0.4s;
+            display: flex;
+            align-items: flex-end;
+            padding: 25px;
+        }
+        .work-item:hover .work-overlay { opacity: 1; }
+        .work-tag {
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--rose);
+        }
+
+        /* SERVICES */
+        .services {
+            padding: 0 70px 120px;
+        }
+        .services-layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 80px;
+            align-items: start;
+        }
+        .services-intro { position: sticky; top: 100px; }
+        .services-intro p { font-size: 15px; line-height: 1.9; color: var(--muted); margin-top: 25px; }
+        .services-list { display: flex; flex-direction: column; gap: 2px; }
+        .service-row {
+            background: var(--surface);
+            padding: 35px 40px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 20px;
+            transition: background 0.3s;
+            cursor: default;
+        }
+        .service-row:hover { background: #1a1525; }
+        .service-name { font-size: 18px; font-weight: 400; letter-spacing: 1px; }
+        .service-detail { font-size: 13px; color: var(--muted); margin-top: 6px; }
+        .service-price-tag {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 36px;
+            color: var(--rose);
+            white-space: nowrap;
+        }
+
+        /* ABOUT */
+        .about {
+            margin: 0 70px 120px;
+            background: var(--surface);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 500px;
+        }
+        .about-img {
+            background: linear-gradient(135deg, #1a1220, #2a1f30);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2a2a2a;
+            font-size: 13px;
+            letter-spacing: 2px;
+        }
+        .about-content {
+            padding: 70px 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .about-content h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 52px;
+            font-weight: 300;
+            line-height: 1.1;
+            margin-bottom: 30px;
+        }
+        .about-content h2 em { font-style: italic; color: var(--rose-light); }
+        .about-content p { font-size: 15px; line-height: 1.9; color: var(--muted); margin-bottom: 15px; }
+        .about-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+        .tag {
+            border: 1px solid rgba(212,160,176,0.25);
+            padding: 8px 20px;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--rose);
+            border-radius: 30px;
+        }
+
+        /* FOOTER */
+        footer {
+            background: #08060a;
+            padding: 80px 70px 40px;
+            border-top: 1px solid rgba(212,160,176,0.1);
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 60px;
+            margin-bottom: 60px;
+        }
+        .footer-brand {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 44px;
+            font-style: italic;
+            color: var(--rose-light);
+            letter-spacing: 4px;
+            margin-bottom: 20px;
+        }
+        .footer-tagline { font-size: 14px; color: var(--muted); line-height: 1.8; max-width: 280px; }
+        .footer-col h5 {
+            font-size: 10px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--rose);
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+        .footer-col a, .footer-col p {
+            display: block;
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 12px;
+            transition: color 0.3s;
+        }
+        .footer-col a:hover { color: var(--rose); }
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--muted);
+            opacity: 0.5;
+        }
+        .btn-footer {
+            display: inline-block;
+            margin-top: 30px;
+            background: var(--rose);
+            color: var(--bg);
+            text-decoration: none;
+            padding: 16px 40px;
+            font-size: 12px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 500;
+            border-radius: 50px;
+            transition: all 0.3s;
+        }
+        .btn-footer:hover { background: var(--rose-light); }
+
+        @media (max-width: 768px) {
+            nav { padding: 20px 25px; }
+            .nav-links { display: none; }
+            .hero { grid-template-columns: 1fr; }
+            .hero-left { padding: 120px 25px 60px; }
+            .hero h1 { font-size: 60px; }
+            .hero-right { height: 300px; }
+            .works, .services { padding: 60px 25px; }
+            .about { margin: 0 25px 60px; grid-template-columns: 1fr; }
+            .about-img { height: 250px; }
+            .about-content { padding: 40px 30px; }
+            .works-grid { grid-template-columns: 1fr; }
+            .work-item:nth-child(2) { height: 400px; margin-top: 0; }
+            .services-layout { grid-template-columns: 1fr; }
+            .services-intro { position: static; }
+            footer { padding: 60px 25px 30px; }
+            .footer-grid { grid-template-columns: 1fr; gap: 40px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">Lumi</div>
+    <div class="nav-links">
+        <a href="#works">Работы</a>
+        <a href="#services">Услуги</a>
+        <a href="#about">О мастере</a>
+        <a href="https://wa.me/79991234567" class="btn-nav" target="_blank">Записаться</a>
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="hero-left">
+        <div class="hero-eyebrow">Мастер по ресницам · Москва</div>
+        <h1>Твой<br>взгляд<br><em>говорит</em><br>всё</h1>
+        <p class="hero-desc">Наращивание ресниц, которое выглядит естественно и держится до 4 недель. Качественные материалы, индивидуальный подбор формы.</p>
+        <div class="hero-btns">
+            <a href="https://wa.me/79991234567" class="btn-primary" target="_blank">Записаться</a>
+            <a href="#works" class="btn-link">Посмотреть работы →</a>
+        </div>
+    </div>
+    <div class="hero-right">
+        <div class="hero-img">ФОТО МАСТЕРА</div>
+        <div class="floating-badge">
+            <div class="badge-num">4+</div>
+            <div class="badge-text">года опыта</div>
+        </div>
+    </div>
+</section>
+
+<section class="works" id="works">
+    <div class="section-label">Портфолио</div>
+    <div class="section-heading">Мои <em>работы</em></div>
+    <div class="works-grid">
+        <div class="work-item">
+            ФОТО РАБОТЫ
+            <div class="work-overlay"><div class="work-tag">Натуральный эффект</div></div>
+        </div>
+        <div class="work-item">
+            ФОТО РАБОТЫ
+            <div class="work-overlay"><div class="work-tag">Голливудский объём</div></div>
+        </div>
+        <div class="work-item">
+            ФОТО РАБОТЫ
+            <div class="work-overlay"><div class="work-tag">Мегаобъём</div></div>
+        </div>
+        <div class="work-item">
+            ФОТО РАБОТЫ
+            <div class="work-overlay"><div class="work-tag">Классика 1:1</div></div>
+        </div>
+        <div class="work-item">
+            ФОТО РАБОТЫ
+            <div class="work-overlay"><div class="work-tag">2D объём</div></div>
+        </div>
+        <div class="work-item">
+            ФОТО РАБОТЫ
+            <div class="work-overlay"><div class="work-tag">Лисий эффект</div></div>
+        </div>
+    </div>
+</section>
+
+<section class="services" id="services">
+    <div class="services-layout">
+        <div class="services-intro">
+            <div class="section-label">Прайс-лист</div>
+            <div class="section-heading" style="font-size:44px;">Услуги и <em>цены</em></div>
+            <p>Использую только сертифицированные материалы, безопасные для глаз. Каждый набор подбирается индивидуально под форму глаз и образ жизни.</p>
+            <a href="https://wa.me/79991234567" class="btn-primary" style="margin-top:35px;" target="_blank">Записаться</a>
+        </div>
+        <div class="services-list">
+            <div class="service-row">
+                <div>
+                    <div class="service-name">Классика 1:1</div>
+                    <div class="service-detail">Натуральный эффект · 2.5–3 часа</div>
+                </div>
+                <div class="service-price-tag">2800 ₽</div>
+            </div>
+            <div class="service-row">
+                <div>
+                    <div class="service-name">2D объём</div>
+                    <div class="service-detail">Лёгкий объём · 3–3.5 часа</div>
+                </div>
+                <div class="service-price-tag">3200 ₽</div>
+            </div>
+            <div class="service-row">
+                <div>
+                    <div class="service-name">3D–5D объём</div>
+                    <div class="service-detail">Пышный объём · 3.5–4 часа</div>
+                </div>
+                <div class="service-price-tag">3800 ₽</div>
+            </div>
+            <div class="service-row">
+                <div>
+                    <div class="service-name">Мегаобъём</div>
+                    <div class="service-detail">Максимальная пышность · 4–5 часов</div>
+                </div>
+                <div class="service-price-tag">4500 ₽</div>
+            </div>
+            <div class="service-row">
+                <div>
+                    <div class="service-name">Коррекция</div>
+                    <div class="service-detail">Заполнение через 2–3 недели</div>
+                </div>
+                <div class="service-price-tag">от 1800 ₽</div>
+            </div>
+            <div class="service-row">
+                <div>
+                    <div class="service-name">Снятие ресниц</div>
+                    <div class="service-detail">Бережное профессиональное снятие</div>
+                </div>
+                <div class="service-price-tag">500 ₽</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="about" id="about">
+    <div class="about-img">ФОТО МАСТЕРА</div>
+    <div class="about-content">
+        <h2>Привет,<br>я <em>Анастасия</em></h2>
+        <p>Мастер по наращиванию ресниц с опытом более 4 лет. За это время я создала тысячи образов и помогла сотням девушек влюбиться в своё отражение.</p>
+        <p>Постоянно обучаюсь и слежу за трендами — каждые полгода прохожу курсы повышения квалификации.</p>
+        <div class="about-tags">
+            <span class="tag">Сертифицированный мастер</span>
+            <span class="tag">Гипоаллергенные материалы</span>
+            <span class="tag">Стерильность</span>
+        </div>
+    </div>
+</div>
+
+<footer id="contact">
+    <div class="footer-grid">
+        <div>
+            <div class="footer-brand">Lumi</div>
+            <div class="footer-tagline">Мастер по ресницам в Москве. Запись онлайн или в мессенджерах.</div>
+            <a href="https://wa.me/79991234567" class="btn-footer" target="_blank">Записаться в WhatsApp</a>
+        </div>
+        <div class="footer-col">
+            <h5>Контакты</h5>
+            <p>📍 Москва</p>
+            <p>📞 +7 (999) 123-45-67</p>
+            <a href="https://t.me/yourtelegram" target="_blank">Telegram</a>
+            <a href="https://instagram.com" target="_blank">Instagram</a>
+        </div>
+        <div class="footer-col">
+            <h5>График</h5>
+            <p>ПН–ПТ: 10:00–20:00</p>
+            <p>СБ: 11:00–18:00</p>
+            <p>ВС: выходной</p>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>© 2025 Lumi · Наращивание ресниц</span>
+        <span>Москва</span>
+    </div>
+</footer>
+
+</body>
+</html>
